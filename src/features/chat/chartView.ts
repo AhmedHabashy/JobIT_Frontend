@@ -11,6 +11,18 @@ function titleText(title: Layout["title"] | undefined): string {
   return typeof title.text === "string" ? title.text : "";
 }
 
+/**
+ * Strips the parts of a server-supplied layout that make the browser fetch
+ * arbitrary URLs. `plotly_json` is agent output, so it is untrusted:
+ * `layout.images[].source` would be requested as soon as the chart renders (a
+ * tracking / data-exfiltration channel). Everything else is kept as-is.
+ */
+export function sanitizeLayout(figureLayout: Partial<Layout> | undefined): Partial<Layout> {
+  const safe: Partial<Layout> = { ...figureLayout };
+  delete safe.images;
+  return safe;
+}
+
 export interface ChartView {
   layout: Partial<Layout>;
   /** HTML heading shown above the plot; empty when the plot draws its own title. */
@@ -29,8 +41,11 @@ export interface ChartView {
  * A figure that sets `layout.height` (e.g. a directed graph) is displayed at that
  * height, and on narrow screens is kept legible at a minimum width instead of being
  * shrunk to the screen, keeping its own margin and legend.
+ *
+ * The returned layout never carries `images` (see `sanitizeLayout`).
  */
 export function buildChartView(figureLayout: Partial<Layout> | undefined, narrow: boolean): ChartView {
+  const safeLayout = sanitizeLayout(figureLayout);
   const layout: Partial<Layout> = {
     autosize: true,
     margin: { t: 40, r: 16, b: 40, l: 48 },
@@ -39,7 +54,7 @@ export function buildChartView(figureLayout: Partial<Layout> | undefined, narrow
     paper_bgcolor: "rgba(0,0,0,0)",
     plot_bgcolor: "rgba(0,0,0,0)",
     colorway: ["#123a5a", "#c6892b", "#2e7d5b", "#1e5687", "#8a5e15"],
-    ...figureLayout,
+    ...safeLayout,
     font: { family: "Geist, system-ui, sans-serif", color: "#1e2a32", ...figureLayout?.font },
   };
 

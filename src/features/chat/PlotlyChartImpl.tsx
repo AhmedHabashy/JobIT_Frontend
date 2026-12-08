@@ -11,8 +11,27 @@ const Plot = createPlotlyComponent(Plotly);
 interface PlotlyFigure {
   data: Data[];
   layout?: Partial<Layout>;
-  config?: Partial<Config>;
 }
+
+/**
+ * Fixed Plotly config. `plotly_json` is agent output and is untrusted, so any
+ * `config` it carries is ignored: a payload must not be able to set
+ * `plotlyServerURL`, re-enable "send to cloud"/edit links, or make the chart
+ * editable.
+ *
+ * `showLink` / `showEditInChartStudio` are real options of the bundled
+ * plotly.js-dist-min 2.x runtime, but the `plotly.js` typings that resolve here
+ * can come from a newer major that no longer declares them — hence the widened
+ * type rather than dropping the keys.
+ */
+const PLOT_CONFIG: Partial<Config> & { showLink: false; showEditInChartStudio: false } = {
+  displayModeBar: false,
+  responsive: true,
+  showLink: false,
+  showSendToCloud: false,
+  showEditInChartStudio: false,
+  editable: false,
+};
 
 /** Below this container width, switch to a mobile-friendly layout. */
 const NARROW_PX = 480;
@@ -21,7 +40,8 @@ const NARROW_PX = 480;
  * Renders one chart. THE single render path for both live `chart` SSE frames and
  * stored `charts[]` from history — they share the `{ plotly_json, rtl }` shape
  * (Constitution Principle II). `rtl:true` flows the chart right-to-left via the
- * container `dir`. Sizing and the mobile overrides live in `buildChartView`.
+ * container `dir`. Sizing, the mobile overrides and layout sanitising live in
+ * `buildChartView`.
  */
 export default function PlotlyChartImpl({ chart }: { chart: Chart }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -73,11 +93,7 @@ export default function PlotlyChartImpl({ chart }: { chart: Chart }) {
         <Plot
           data={figure.data}
           layout={layout}
-          config={{
-            displayModeBar: false,
-            responsive: true,
-            ...figure.config,
-          }}
+          config={PLOT_CONFIG}
           style={plotStyle}
           useResizeHandler
         />
