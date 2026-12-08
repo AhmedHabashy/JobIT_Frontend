@@ -18,14 +18,23 @@ export function listChats(): Promise<ChatSessionSummary[]> {
   return apiClient.get<ChatSessionSummary[]>("/api/v1/chats");
 }
 
+/**
+ * Session ids can originate from the URL (`/app/c/:sessionId`), so they are
+ * always encoded before being placed in a path: an id carrying `../` or `?`
+ * must not be able to steer the authenticated request to a different endpoint.
+ */
+function chatPath(sessionId: string): string {
+  return `/api/v1/chat/${encodeURIComponent(sessionId)}`;
+}
+
 /** GET /api/v1/chat/{id} — full detail (messages + charts + user_profile). */
 export function getChat(sessionId: string): Promise<ChatSessionDetail> {
-  return apiClient.get<ChatSessionDetail>(`/api/v1/chat/${sessionId}`);
+  return apiClient.get<ChatSessionDetail>(chatPath(sessionId));
 }
 
 /** DELETE /api/v1/chat/{id}. */
 export function deleteChat(sessionId: string): Promise<{ status: string }> {
-  return apiClient.del<{ status: string }>(`/api/v1/chat/${sessionId}`);
+  return apiClient.del<{ status: string }>(chatPath(sessionId));
 }
 
 /**
@@ -34,7 +43,7 @@ export function deleteChat(sessionId: string): Promise<{ status: string }> {
  * failures (403/429) are thrown as ApiError before any bytes arrive.
  */
 export function streamMessage(sessionId: string, body: MessageRequest): Promise<Response> {
-  return apiClient.streamRequest(`/api/v1/chat/${sessionId}/message`, body);
+  return apiClient.streamRequest(`${chatPath(sessionId)}/message`, body);
 }
 
 /** Session list query (sidebar). */

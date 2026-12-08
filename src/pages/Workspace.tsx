@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import { AppShell, useDrawer } from "@/components/AppShell";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { IconButton } from "@/components/ui/Button";
@@ -6,13 +6,21 @@ import { Brand } from "@/components/Brand";
 import { useChats } from "@/api/sessions";
 import { Sidebar } from "@/features/sessions/Sidebar";
 import { ChatView } from "@/features/chat/ChatView";
+import { isUuid } from "@/lib/ids";
 
 /**
  * Authenticated workspace: sidebar (session list + identity) + a session's
  * conversation. Credits (US5) and CV upload (US4) are added later.
+ *
+ * `sessionId` comes straight from the URL, so anything that is not a UUID (the
+ * only shape the backend issues) is rejected here and never reaches an API path.
  */
 export default function Workspace() {
   const { sessionId } = useParams();
+
+  if (sessionId !== undefined && !isUuid(sessionId)) {
+    return <Navigate to="/app" replace />;
+  }
 
   return (
     <AppShell sidebar={<Sidebar />}>

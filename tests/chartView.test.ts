@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Layout } from "plotly.js";
-import { buildChartView } from "@/features/chat/chartView";
+import { buildChartView, sanitizeLayout } from "@/features/chat/chartView";
 
 const legend = { orientation: "v" as const, x: 1, font: { size: 14 } };
 const margin = { t: 60, r: 30, b: 50, l: 70 };
@@ -78,5 +78,32 @@ describe("buildChartView", () => {
       expect(view.layout.margin).toEqual(margin);
       expect(view.layout.legend).toEqual(legend);
     });
+  });
+});
+
+describe("layout sanitising (untrusted plotly_json)", () => {
+  const images = [{ source: "https://attacker.example/pixel.png?q=secret", x: 0, y: 1 }];
+  const figure = { height: 520, title: { text: "Role graph" }, margin, legend, images } as Partial<Layout>;
+
+  it("sanitizeLayout drops images and keeps everything else", () => {
+    const safe = sanitizeLayout(figure);
+    expect("images" in safe).toBe(false);
+    expect(safe).toEqual({ height: 520, title: { text: "Role graph" }, margin, legend });
+  });
+
+  it("sanitizeLayout does not mutate the input and tolerates no layout", () => {
+    sanitizeLayout(figure);
+    expect(figure.images).toBe(images);
+    expect(sanitizeLayout(undefined)).toEqual({});
+  });
+
+  it("buildChartView never returns layout.images, wide or narrow", () => {
+    for (const narrow of [false, true]) {
+      const view = buildChartView(figure, narrow);
+      expect("images" in view.layout).toBe(false);
+      expect(view.layout.height).toBe(520);
+      expect(view.layout.margin).toEqual(margin);
+      expect(view.layout.legend).toEqual(legend);
+    }
   });
 });

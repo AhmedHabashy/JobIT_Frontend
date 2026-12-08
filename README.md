@@ -105,6 +105,11 @@ this GitHub repo, auto-deploys on push to `main`).
 - **CORS:** add the deployed origin (e.g. `https://jobit.<subdomain>.workers.dev` and any
   custom domain) to the backend's `AUTH__ALLOWED_ORIGINS` — the live app calls the backend
   directly (no dev proxy).
+- **Security headers:** [`public/_headers`](./public/_headers) is copied to `dist/_headers`
+  and applied by Workers static assets (CSP, HSTS, `X-Frame-Options`, …). The CSP's
+  `connect-src` lists the API host (`https://api.ejobit.com`) and Supabase
+  (`https://*.supabase.co`, `wss://*.supabase.co`) explicitly — **update it if
+  `VITE_API_BASE_URL` or the Supabase host changes**, or the browser will block every call.
 
 ```bash
 npm run build           # outputs dist/
