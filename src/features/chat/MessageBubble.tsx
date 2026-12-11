@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Chart, Message } from "@/types/api";
-import { PlotlyChart } from "@/features/chat/PlotlyChart";
+import { ChartRenderer } from "@/features/chat/charts/ChartRenderer";
 
 function Avatar({ role }: { role: Message["role"] }) {
   if (role === "assistant") {
@@ -47,7 +47,7 @@ export function MessageBubble({
           }
         >
           {isAssistant && charts && charts.length > 0
-            ? charts.map((chart, i) => <PlotlyChart key={i} chart={chart} />)
+            ? charts.map((chart, i) => <ChartRenderer key={i} chart={chart} />)
             : null}
           {content ? (
             isAssistant ? (

@@ -10,7 +10,8 @@ multiple conversations, and use the app in English or Arabic (RTL).
 - **React 18 + Vite + TypeScript** (strict)
 - **@supabase/supabase-js** — auth (email/password, JIT-provisioned accounts)
 - **@tanstack/react-query** — server state (identity/credits, session list & detail)
-- **react-plotly.js + plotly.js-dist-min** — charts (lazy-loaded)
+- **Observable Plot + d3-shape** — charts drawn from the backend's chart spec v1
+  (`contracts/chart-spec-v1/`), lazy-loaded
 - **react-router-dom** — routing
 - **Tailwind CSS** — styled to the Stitch design tokens (Geist font, Material Symbols)
 
@@ -67,7 +68,7 @@ VITE_API_BASE_URL=https://api.ejobit.com              # backend base URL (no tra
   separate `streamRequest()` for SSE.
 - **Streaming** — `src/lib/sse.ts` is an isolated, unit-tested SSE parser; `useChatStream`
   drives the turn (deferred session creation, `text`/`status`/`chart`/`error`/`done`
-  dispatch, blocks concurrent sends). One `PlotlyChart` path serves live and stored charts.
+  dispatch, blocks concurrent sends). One `ChartRenderer` path serves live and stored charts.
 - **Errors** — `src/lib/apiError.ts` maps every `ApiError` code to a distinct UX
   (out-of-credits banner, transient/retryable toasts, redirect-to-login, inline). Every
   error surfaces its `request_id`.

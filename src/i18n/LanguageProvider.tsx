@@ -32,7 +32,8 @@ function readInitial(): Language {
  * App language + the string layer. Language is the source of truth; layout
  * direction is derived (ar → rtl) and drives <html dir>/<html lang> exactly as
  * the old DirectionProvider did, so all existing RTL mirroring keeps working.
- * Per-chart RTL is still handled independently in PlotlyChart.
+ * Per-chart RTL is still handled independently, from each chart payload's `rtl`
+ * (see src/features/chat/charts/ChartRenderer.tsx).
  */
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>(readInitial);
