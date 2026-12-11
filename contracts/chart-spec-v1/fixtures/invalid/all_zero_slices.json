@@ -1,0 +1,15 @@
+{
+  "chart_type": "donut",
+  "rtl": false,
+  "spec": {
+    "version": 1,
+    "type": "donut",
+    "title": "t",
+    "slices": [
+      {
+        "label": "a",
+        "value": 0
+      }
+    ]
+  }
+}

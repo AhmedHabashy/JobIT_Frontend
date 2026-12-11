@@ -1,0 +1,47 @@
+{
+  "input": {
+    "chart_type": "skill_map",
+    "title": "Data analyst: your skills and the gap",
+    "data": {
+      "center": "Data analyst",
+      "have": [
+        "Excel",
+        "SQL",
+        "SQL",
+        "Reporting",
+        "Statistics",
+        "Communication",
+        "Teamwork"
+      ],
+      "missing": [
+        "Power BI",
+        "Python"
+      ]
+    }
+  },
+  "payload": {
+    "chart_type": "skill_map",
+    "rtl": false,
+    "spec": {
+      "version": 1,
+      "type": "skill_map",
+      "title": "Data analyst: your skills and the gap",
+      "center": "Data analyst",
+      "have": [
+        "Excel",
+        "SQL",
+        "Reporting",
+        "Statistics",
+        "Communication"
+      ],
+      "missing": [
+        "Power BI",
+        "Python"
+      ],
+      "legend": {
+        "have": "Skills you have",
+        "missing": "Skills to build"
+      }
+    }
+  }
+}

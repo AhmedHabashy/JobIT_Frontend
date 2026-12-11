@@ -1,0 +1,41 @@
+{
+  "input": {
+    "chart_type": "donut",
+    "title": "توزيع التعرض للأتمتة",
+    "data": {
+      "labels": [
+        "gradient_3",
+        "not_exposed",
+        "minimal_exposure"
+      ],
+      "values": [
+        55,
+        30,
+        15
+      ]
+    }
+  },
+  "payload": {
+    "chart_type": "donut",
+    "rtl": true,
+    "spec": {
+      "version": 1,
+      "type": "donut",
+      "title": "توزيع التعرض للأتمتة",
+      "slices": [
+        {
+          "label": "الدرجة 3",
+          "value": 55
+        },
+        {
+          "label": "غير معرّض",
+          "value": 30
+        },
+        {
+          "label": "تعرّض ضئيل",
+          "value": 15
+        }
+      ]
+    }
+  }
+}

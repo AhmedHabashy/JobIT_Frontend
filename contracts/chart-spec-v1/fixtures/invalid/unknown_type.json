@@ -1,0 +1,9 @@
+{
+  "chart_type": "scatter3d",
+  "rtl": false,
+  "spec": {
+    "version": 1,
+    "type": "scatter3d",
+    "title": "t"
+  }
+}

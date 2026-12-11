@@ -1,0 +1,19 @@
+{
+  "chart_type": "pie",
+  "rtl": false,
+  "spec": {
+    "version": 1,
+    "type": "pie",
+    "title": "t",
+    "slices": [
+      {
+        "label": "a",
+        "value": -1
+      },
+      {
+        "label": "b",
+        "value": 3
+      }
+    ]
+  }
+}

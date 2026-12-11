@@ -1,0 +1,79 @@
+{
+  "input": {
+    "chart_type": "pathway",
+    "title": "Lower-AI-exposure paths from your background",
+    "data": {
+      "current": " Accounting intern ",
+      "carried_skills": [
+        "Communication",
+        "Excel",
+        "excel ",
+        "Excel",
+        "Teamwork",
+        "Attention to detail",
+        "Reporting"
+      ],
+      "destinations": [
+        {
+          "name": "Debt collection and receivables",
+          "relation": "less exposed: Gradient 2",
+          "skills_to_learn": [
+            "Negotiation",
+            "Credit control",
+            "Customer service",
+            "Collections software",
+            "Extra skill"
+          ]
+        },
+        {
+          "name": "Payroll specialist",
+          "relation": "",
+          "skills_to_learn": []
+        },
+        {
+          "name": "  ",
+          "relation": "dropped: no name",
+          "skills_to_learn": [
+            "x"
+          ]
+        }
+      ]
+    }
+  },
+  "payload": {
+    "chart_type": "pathway",
+    "rtl": false,
+    "spec": {
+      "version": 1,
+      "type": "pathway",
+      "title": "Lower-AI-exposure paths from your background",
+      "current": "Accounting intern",
+      "carried_skills": [
+        "Communication",
+        "Excel",
+        "excel",
+        "Teamwork"
+      ],
+      "destinations": [
+        {
+          "name": "Debt collection and receivables",
+          "relation": "less exposed: Gradient 2",
+          "skills_to_learn": [
+            "Negotiation",
+            "Credit control",
+            "Customer service"
+          ]
+        },
+        {
+          "name": "Payroll specialist",
+          "relation": "",
+          "skills_to_learn": []
+        }
+      ],
+      "legend": {
+        "carried": "Skills that carry over",
+        "learn": "Skills to learn"
+      }
+    }
+  }
+}

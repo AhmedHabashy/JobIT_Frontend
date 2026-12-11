@@ -1,0 +1,54 @@
+{
+  "input": {
+    "chart_type": "pathway",
+    "title": "مسارات أقل تعرضاً للذكاء الاصطناعي",
+    "data": {
+      "current": "محاسب",
+      "carried_skills": [
+        "Excel"
+      ],
+      "destinations": [
+        {
+          "name": "أخصائي تحصيل",
+          "relation": "أقل تعرضاً: الدرجة 2",
+          "skills_to_learn": [
+            "Negotiation",
+            "Credit control",
+            "Customer service",
+            "Collections software",
+            "Fifth"
+          ]
+        }
+      ]
+    }
+  },
+  "payload": {
+    "chart_type": "pathway",
+    "rtl": true,
+    "spec": {
+      "version": 1,
+      "type": "pathway",
+      "title": "مسارات أقل تعرضاً للذكاء الاصطناعي",
+      "current": "محاسب",
+      "carried_skills": [
+        "Excel"
+      ],
+      "destinations": [
+        {
+          "name": "أخصائي تحصيل",
+          "relation": "أقل تعرضاً: الدرجة 2",
+          "skills_to_learn": [
+            "Negotiation",
+            "Credit control",
+            "Customer service",
+            "Collections software"
+          ]
+        }
+      ],
+      "legend": {
+        "carried": "مهارات تنتقل معك",
+        "learn": "مهارات تحتاج لتعلمها"
+      }
+    }
+  }
+}

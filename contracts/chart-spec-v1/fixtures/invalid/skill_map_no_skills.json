@@ -1,0 +1,16 @@
+{
+  "chart_type": "skill_map",
+  "rtl": false,
+  "spec": {
+    "version": 1,
+    "type": "skill_map",
+    "title": "t",
+    "center": "A",
+    "have": [],
+    "missing": [],
+    "legend": {
+      "have": "h",
+      "missing": "m"
+    }
+  }
+}

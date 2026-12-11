@@ -1,0 +1,41 @@
+{
+  "input": {
+    "chart_type": "pie",
+    "title": "Kinds of skills asked for",
+    "data": {
+      "labels": [
+        "soft_skill",
+        "tool",
+        "domain_knowledge"
+      ],
+      "values": [
+        30,
+        45,
+        25
+      ]
+    }
+  },
+  "payload": {
+    "chart_type": "pie",
+    "rtl": false,
+    "spec": {
+      "version": 1,
+      "type": "pie",
+      "title": "Kinds of skills asked for",
+      "slices": [
+        {
+          "label": "Soft skills",
+          "value": 30
+        },
+        {
+          "label": "Tools",
+          "value": 45
+        },
+        {
+          "label": "Domain knowledge",
+          "value": 25
+        }
+      ]
+    }
+  }
+}
