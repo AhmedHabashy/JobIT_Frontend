@@ -37,10 +37,85 @@ export interface Message {
   charts: Chart[] | null; // null when no charts; same shape as live `chart` frames
 }
 
+/**
+ * One chart payload: a live `chart` SSE frame's data and each element of a stored
+ * message's `charts[]` (contracts/chart-spec-v1/README.md §1). It is agent output,
+ * so it is untrusted: `spec` is `unknown` until `validateSpec` narrows it.
+ */
 export interface Chart {
-  plotly_json: string; // serialized Plotly figure ({data, layout}) — JSON.parse before render
-  rtl: boolean; // true => render RTL regardless of app direction
+  chart_type?: string; // equal to spec.type when present
+  rtl: boolean; // true => lay the chart out right to left, regardless of app direction
+  spec?: unknown; // a ChartSpec once validated; anything else shows the "unavailable" note
+  plotly_json?: string; // transition only; the v1 frontend ignores it
 }
+
+// ── Chart spec v1 (contracts/chart-spec-v1/README.md §2) ────────────────────
+export interface ChartPoint {
+  label: string;
+  value: number;
+}
+
+interface ChartSpecBase {
+  version: 1;
+  title: string; // plain text, at most 200 characters, may be ""
+}
+
+export interface CategoryChartSpec extends ChartSpecBase {
+  type: "bar" | "horizontal_bar" | "line";
+  category_label: string;
+  value_label: string;
+  points: ChartPoint[]; // 1..50, in display order
+}
+
+export interface SliceChartSpec extends ChartSpecBase {
+  type: "pie" | "donut";
+  slices: ChartPoint[]; // 1..20, values >= 0, at least one > 0
+}
+
+export type TableCell = string | number | null;
+
+export interface TableChartSpec extends ChartSpecBase {
+  type: "table";
+  columns: string[]; // 1..8
+  rows: TableCell[][]; // 0..15, each as long as columns
+}
+
+export interface PathwayDestination {
+  name: string; // non-empty
+  relation: string; // may be ""
+  skills_to_learn: string[]; // 0..4
+}
+
+export interface PathwayChartSpec extends ChartSpecBase {
+  type: "pathway";
+  current: string; // non-empty
+  carried_skills: string[]; // 0..4
+  destinations: PathwayDestination[]; // 1..3
+  legend: { carried: string; learn: string };
+}
+
+export interface SkillMapChartSpec extends ChartSpecBase {
+  type: "skill_map";
+  center: string; // non-empty
+  have: string[]; // 0..5
+  missing: string[]; // 0..5; have + missing >= 1
+  legend: { have: string; missing: string };
+}
+
+export interface UnavailableChartSpec extends ChartSpecBase {
+  type: "unavailable";
+  reason: string;
+}
+
+export type ChartSpec =
+  | CategoryChartSpec
+  | SliceChartSpec
+  | TableChartSpec
+  | PathwayChartSpec
+  | SkillMapChartSpec
+  | UnavailableChartSpec;
+
+export type ChartSpecType = ChartSpec["type"];
 
 // ── CV-derived profile ──────────────────────────────────────────────────────
 export interface UserProfile {
