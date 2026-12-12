@@ -40,12 +40,14 @@ Every spec has:
 |---|---|---|
 | `version` | integer | Always `1`. The frontend rejects any other value. |
 | `type` | string | One of the types below. |
-| `title` | string | Plain text, at most 200 characters. May be `""`. |
+| `title` | string | Plain text, at most 200 characters (code points). May be `""`. |
 
-All strings in a spec are **plain text**: never HTML, never Markdown, never a URL to fetch. The
+All strings in a spec are **plain text**, on one line (no line breaks or tabs), at most **300
+characters (code points)** each except `title` (200): never HTML, never Markdown, never a URL to fetch. The
 frontend must render them as text nodes (no `innerHTML`). Labels arrive **display-ready**: the
 backend has already translated stored values ("soft_skill" becomes "Soft skills", or the Arabic
-form when `rtl`) and has **not** truncated them. Wrapping, truncation with an ellipsis and the
+form when `rtl`) and has **not** truncated them for display (it only clips at the hard limits,
+section 5). Wrapping, truncation with an ellipsis and the
 full text on hover are the frontend's job.
 
 Numbers are finite JSON numbers, shown as given (shares are already 0 to 100 when the label
@@ -144,8 +146,9 @@ Drawing: the role in the middle, `have` on the start side (green), `missing` on 
 ```
 
 Produced only by the one-time conversion of stored charts, for a stored figure that cannot be
-read back. The frontend shows a short note in the chart's language: "This chart was made by an
-earlier version and can't be shown." / "هذا الرسم من إصدار سابق ولا يمكن عرضه."
+read back. The frontend shows a short note in the chart's language: "This chart can't be shown." /
+"لا يمكن عرض هذا الرسم." The same note is used for any payload that fails validation or fails to
+draw, so it must not claim the chart is old.
 
 ## 3. Who owns what
 
@@ -167,6 +170,13 @@ earlier version and can't be shown." / "هذا الرسم من إصدار ساب
 ## 5. Backend normalisation rules (pinned by the fixtures)
 
 - `rtl` is true when the title or either axis label contains Arabic (as before 023).
+- Every string in the spec (title, labels, columns, string cells, names, relations, legends) is
+  normalised: lone UTF-16 surrogates become U+FFFD, every run of whitespace (including line
+  breaks, tabs and U+FEFF) becomes one space, and the ends are trimmed. Then it is clipped: a
+  string longer than its limit (300, or 200 for `title`) keeps its first `limit - 1` characters,
+  right-trimmed, plus `…`. A long title is clipped, never refused.
+- A category label, slice label, column or graph name must be a string or a number (not a
+  boolean, list or object); anything else is refused.
 - Labels pass through the stored-value translation (`_DISPLAY` in `src/tools/chart.py`) for
   category labels, slice labels, table columns and table cells; nothing is truncated.
 - A non-string category label (a year, say) becomes its string form: `2024` becomes `"2024"`.

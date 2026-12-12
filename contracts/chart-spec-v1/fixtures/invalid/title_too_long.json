@@ -1,0 +1,17 @@
+{
+  "chart_type": "bar",
+  "rtl": false,
+  "spec": {
+    "version": 1,
+    "type": "bar",
+    "title": "ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+    "category_label": "",
+    "value_label": "",
+    "points": [
+      {
+        "label": "x",
+        "value": 1
+      }
+    ]
+  }
+}
