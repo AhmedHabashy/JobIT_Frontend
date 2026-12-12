@@ -67,42 +67,70 @@ export interface WrappedText {
  * than a line is broken by character. Text that does not fit ends the last line
  * with an ellipsis and reports `truncated` (callers then carry the full text in a
  * `<title>`).
+ *
+ * One pass, with each line's width kept as a running sum, and it stops as soon
+ * as it holds `maxLines + 1` lines: the cost is linear in the text it reads and
+ * bounded by the lines it can show, however long the input.
  */
 export function wrapText(text: string, maxWidth: number, fontSize: number, maxLines: number): WrappedText {
-  const words = text.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return { lines: [], truncated: false };
-
+  const limit = Math.max(1, maxLines) + 1;
+  const spaceWidth = charEm(" ") * fontSize;
   const lines: string[] = [];
   let current = "";
-  const fits = (s: string) => estimateTextWidth(s, fontSize) <= maxWidth;
+  let currentWidth = 0;
+  const full = () => lines.length >= limit;
 
-  for (const word of words) {
-    const candidate = current ? `${current} ${word}` : word;
-    if (fits(candidate)) {
-      current = candidate;
+  /** Width of `word`, or Infinity once it passes `cap` (no need to read further). */
+  const widthUpTo = (word: string, cap: number): number => {
+    let w = 0;
+    for (const ch of word) {
+      w += charEm(ch) * fontSize;
+      if (w > cap) return Infinity;
+    }
+    return w;
+  };
+
+  const words = /\S+/g;
+  let match: RegExpExecArray | null;
+  while (!full() && (match = words.exec(text)) !== null) {
+    const word = match[0];
+    const wordWidth = widthUpTo(word, maxWidth);
+    if (current && currentWidth + spaceWidth + wordWidth <= maxWidth) {
+      current += ` ${word}`;
+      currentWidth += spaceWidth + wordWidth;
       continue;
     }
-    if (current) lines.push(current);
-    // A word that alone overflows the line is broken by character.
-    let rest = word;
-    while (!fits(rest)) {
-      let head = "";
-      for (const ch of rest) {
-        if (!fits(head + ch)) break;
-        head += ch;
-      }
-      if (!head) head = Array.from(rest)[0] ?? "";
-      lines.push(head);
-      rest = rest.slice(head.length);
+    if (current) {
+      lines.push(current);
+      current = "";
+      currentWidth = 0;
+      if (full()) break;
     }
-    current = rest;
+    if (wordWidth <= maxWidth) {
+      current = word;
+      currentWidth = wordWidth;
+      continue;
+    }
+    // A word that alone overflows the line is broken by character.
+    for (const ch of word) {
+      const w = charEm(ch) * fontSize;
+      if (current && currentWidth + w > maxWidth) {
+        lines.push(current);
+        current = "";
+        currentWidth = 0;
+        if (full()) break;
+      }
+      current += ch;
+      currentWidth += w;
+    }
   }
-  if (current) lines.push(current);
+  if (current && !full()) lines.push(current);
 
   if (lines.length <= maxLines) return { lines, truncated: false };
   const kept = lines.slice(0, maxLines);
+  // The last kept line is at most `maxWidth` wide, so this loop is short.
   let chars = Array.from(kept[maxLines - 1] ?? "");
-  while (chars.length > 0 && !fits(chars.join("") + ELLIPSIS)) chars = chars.slice(0, -1);
+  while (chars.length > 0 && estimateTextWidth(chars.join("") + ELLIPSIS, fontSize) > maxWidth) chars = chars.slice(0, -1);
   kept[maxLines - 1] = chars.join("").trimEnd() + ELLIPSIS;
   return { lines: kept, truncated: true };
 }

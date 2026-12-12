@@ -238,6 +238,40 @@ describe("text helpers", () => {
     expect(wrapText("a b", 500, 12, 3)).toEqual({ lines: ["a b"], truncated: false });
     expect(wrapText("", 100, 12, 2)).toEqual({ lines: [], truncated: false });
   });
+
+  it("breaks an over-long word by character and keeps each line within the width", () => {
+    const w = wrapText(`Hi ${"x".repeat(60)} end`, 100, 12, 10);
+    expect(w.truncated).toBe(false);
+    expect(w.lines[0]).toBe("Hi");
+    expect(w.lines.join("").replace(/ /g, "")).toBe(`Hi${"x".repeat(60)}end`);
+    for (const l of w.lines) expect(estimateTextWidth(l, 12)).toBeLessThanOrEqual(100);
+  });
+
+  it.each([
+    ["one 100k-character word", "x".repeat(100_000)],
+    ["100k characters of short words", "ab ".repeat(33_334)],
+    ["100k characters of Arabic", "مهارة".repeat(20_000)],
+  ])("wraps %s in a few milliseconds (linear, stops after maxLines + 1)", (_name, text) => {
+    const t0 = performance.now();
+    const w = wrapText(text, 120, 12, 3);
+    const ms = performance.now() - t0;
+    expect(w.lines).toHaveLength(3);
+    expect(w.truncated).toBe(true);
+    expect(w.lines[2]!.endsWith("…")).toBe(true);
+    for (const l of w.lines) expect(estimateTextWidth(l, 12)).toBeLessThanOrEqual(120);
+    // The old implementation took ~6 s on 50k characters.
+    expect(ms).toBeLessThan(25);
+  });
+
+  it("stays fast when every line is allowed (time grows linearly with length)", () => {
+    const time = (n: number) => {
+      const t0 = performance.now();
+      wrapText("x".repeat(n), 120, 12, Number.MAX_SAFE_INTEGER);
+      return performance.now() - t0;
+    };
+    time(10_000); // warm up
+    expect(time(100_000)).toBeLessThan(200);
+  });
 });
 
 describe("layoutSlices", () => {
