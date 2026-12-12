@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CategoryChartSpec } from "@/types/api";
-import { buildCategoryPlot } from "@/features/chat/charts/plotOptions";
+import { buildCategoryPlot, slantedStartMargin, VALUE_AXIS_MARGIN } from "@/features/chat/charts/plotOptions";
+import { estimateTextWidth } from "@/features/chat/charts/text";
 
 const spec = (type: CategoryChartSpec["type"], labels: string[]): CategoryChartSpec => ({
   version: 1,
@@ -71,5 +72,27 @@ describe("buildCategoryPlot", () => {
     expect((b.options.y?.domain as number[])[0]).toBe(0);
     const neg = buildCategoryPlot({ ...spec("horizontal_bar", ["a"]), points: [{ label: "a", value: -5 }] }, 600, false);
     expect(neg.options.x?.domain).toEqual([-5, 0]);
+  });
+
+  it("widens the start margin so a slanted first label is not clipped (LTR left, RTL right)", () => {
+    const labels = Array.from({ length: 10 }, () => "Communication skills");
+    const ltr = buildCategoryPlot(spec("bar", labels), 600, false);
+    const rtl = buildCategoryPlot(spec("bar", labels), 600, true);
+    const reach = Math.min(estimateTextWidth("Communication skills", 12), ltr.labelBudget) * Math.cos((40 * Math.PI) / 180);
+    expect(ltr.options.marginLeft!).toBeGreaterThan(VALUE_AXIS_MARGIN);
+    // The first tick sits less than one slot in, so the margin holds most of the reach.
+    const step = (600 - ltr.options.marginLeft! - ltr.options.marginRight!) / (labels.length + 0.3);
+    expect(ltr.options.marginLeft! + step * 0.65 - reach - 6).toBeGreaterThanOrEqual(-0.5);
+    expect(rtl.options.marginRight).toBe(ltr.options.marginLeft);
+    expect(rtl.options.marginLeft).toBe(ltr.options.marginRight);
+  });
+
+  it("keeps the value-axis margin when labels are upright or short", () => {
+    expect(buildCategoryPlot(spec("bar", ["a", "b"]), 600, false).options.marginLeft).toBe(VALUE_AXIS_MARGIN);
+    expect(slantedStartMargin([10, 10, 10], 600, 16, false, 0.3)).toBe(VALUE_AXIS_MARGIN);
+  });
+
+  it("caps the slanted margin at half the chart", () => {
+    expect(slantedStartMargin([5000], 300, 16, false, 0.6)).toBe(150);
   });
 });

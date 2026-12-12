@@ -136,6 +136,41 @@ export const EXTRA_CASES: GalleryCase[] = [
     },
   },
   {
+    name: "extra: bar, 12 long categories (slanted labels), Arabic",
+    valid: true,
+    payload: {
+      chart_type: "bar",
+      rtl: true,
+      spec: {
+        version: 1,
+        type: "bar",
+        title: "الإعلانات حسب المجال",
+        category_label: "المجال",
+        value_label: "الإعلانات (%)",
+        points: Array.from({ length: 12 }, (_, i) => ({
+          label: `${["مهارات التواصل", "المحاسبة والمراجعة", "Communication skills"][i % 3]} ${i + 1}`,
+          value: 3 + ((i * 7) % 11) + 0.25,
+        })),
+      },
+    },
+  },
+  {
+    name: "extra: bar, 10 x \"Communication skills\" (slanted labels)",
+    valid: true,
+    payload: {
+      chart_type: "bar",
+      rtl: false,
+      spec: {
+        version: 1,
+        type: "bar",
+        title: "Slanted first label must not be clipped",
+        category_label: "Skill",
+        value_label: "Share (%)",
+        points: Array.from({ length: 10 }, (_, i) => ({ label: "Communication skills", value: 10 + i })),
+      },
+    },
+  },
+  {
     name: "extra: line, Arabic",
     valid: true,
     payload: {

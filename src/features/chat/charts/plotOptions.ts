@@ -156,19 +156,66 @@ function horizontalBar(spec: CategoryChartSpec, width: number, rtl: boolean): Ca
   };
 }
 
+/** Slant of crowded category labels: 40 degrees. */
+const SLANT = Math.PI / 4.5;
+const TICK_PADDING = 6;
+/** Start-side margin that holds the value axis's ticks and title. */
+export const VALUE_AXIS_MARGIN = 52;
+
+/**
+ * Start-side margin for slanted category labels. Label i (estimated width w_i,
+ * already capped at the label budget) is anchored at its tick and runs back
+ * toward the start edge for w_i * cos(40deg). Its tick sits at
+ * step * (i + offset) from the plot's start, where step and offset follow Plot's
+ * band (or point) scale with the given padding. The margin is the furthest any
+ * label reaches past the start edge, never less than the value axis needs.
+ * Solved twice because a wider margin narrows the slots.
+ */
+export function slantedStartMargin(
+  widths: number[],
+  width: number,
+  endMargin: number,
+  point: boolean,
+  padding: number,
+): number {
+  const n = widths.length;
+  let margin = VALUE_AXIS_MARGIN;
+  for (let pass = 0; pass < 2; pass++) {
+    const range = Math.max(40, width - margin - endMargin);
+    const step = point ? range / Math.max(1, n - 1 + 2 * padding) : range / (n + padding);
+    const offset = point ? padding : 0.5 + padding / 2;
+    let reach = 0;
+    widths.forEach((w, i) => {
+      reach = Math.max(reach, w * Math.cos(SLANT) - step * (i + offset) + TICK_PADDING);
+    });
+    // Never let labels take more than half the chart.
+    margin = Math.min(Math.round(width / 2), Math.max(VALUE_AXIS_MARGIN, Math.ceil(reach)));
+  }
+  return margin;
+}
+
 function columnOrLine(spec: CategoryChartSpec, width: number, rtl: boolean): CategoryPlot {
   const data = toData(spec);
   const narrow = width < NARROW_PX;
   const isLine = spec.type === "line";
-  const valueAxis = 52;
+  const valueAxis = VALUE_AXIS_MARGIN;
   const endMargin = 16;
-  const plotWidth = Math.max(40, width - valueAxis - endMargin);
-  const slot = plotWidth / data.length;
-  const longest = Math.max(...data.map((d) => estimateTextWidth(d.label, FONT_SIZE)));
+  const widths = data.map((d) => estimateTextWidth(d.label, FONT_SIZE));
+  const longest = Math.max(...widths);
   // Labels that do not fit their slot are slanted, which buys roughly 2.5x room.
-  const rotate = longest > slot - 6;
-  const labelBudget = Math.round(rotate ? clamp(width * 0.26, 70, 150) : Math.max(24, slot - 6));
-  const rotatedDrop = rotate ? Math.ceil(Math.min(longest, labelBudget) * Math.sin(Math.PI / 4.5)) : 0;
+  const firstSlot = Math.max(40, width - valueAxis - endMargin) / data.length;
+  const rotate = longest > firstSlot - 6;
+  const labelBudget = Math.round(rotate ? clamp(width * 0.26, 70, 150) : Math.max(24, firstSlot - 6));
+  const rotatedDrop = rotate ? Math.ceil(Math.min(longest, labelBudget) * Math.sin(SLANT)) : 0;
+  const bandPadding = data.length > 1 ? 0.3 : 0.6;
+  const pointPadding = 0.4;
+  // A slanted label hangs toward the start side from its tick, so the start
+  // margin must hold the furthest any label reaches past the plot's start edge.
+  const startMargin = rotate
+    ? slantedStartMargin(widths.map((w) => Math.min(w, labelBudget)), width, endMargin, isLine, isLine ? pointPadding : bandPadding)
+    : valueAxis;
+  const plotWidth = Math.max(40, width - startMargin - endMargin);
+  const slot = plotWidth / data.length;
   const marginBottom = 40 + rotatedDrop;
   const marginTop = spec.value_label ? 28 : 14;
   const keys = data.map((d) => d.key);
@@ -176,7 +223,6 @@ function columnOrLine(spec: CategoryChartSpec, width: number, rtl: boolean): Cat
   const valueLabels = isLine ? true : data.length <= 12 && slot >= 28;
   const baseHeight = narrow ? 240 : 280;
   // Thin marks: a column is at most MAX_COLUMN px wide, the rest of its band is air.
-  const bandPadding = data.length > 1 ? 0.3 : 0.6;
   const bandwidth = slot * (1 - bandPadding);
   const barInset = Math.max(0, (bandwidth - MAX_COLUMN) / 2);
 
@@ -195,7 +241,7 @@ function columnOrLine(spec: CategoryChartSpec, width: number, rtl: boolean): Cat
       labelArrow: "none",
       labelAnchor: "center",
       tickSize: 0,
-      tickPadding: 6,
+      tickPadding: TICK_PADDING,
       tickFormat: label,
       textOverflow: "ellipsis",
       lineWidth: labelBudget / FONT_SIZE,
@@ -256,13 +302,13 @@ function columnOrLine(spec: CategoryChartSpec, width: number, rtl: boolean): Cat
       height: baseHeight + rotatedDrop,
       marginTop,
       marginBottom,
-      marginLeft: rtl ? endMargin : valueAxis,
-      marginRight: rtl ? valueAxis : endMargin,
+      marginLeft: rtl ? endMargin : startMargin,
+      marginRight: rtl ? startMargin : endMargin,
       style: BASE_STYLE,
       className: "jobit-chart-svg",
       // Categories run in display order from the start side: right to left in RTL.
       x: isLine
-        ? { type: "point", domain: keys, reverse: rtl, padding: 0.4, label: null }
+        ? { type: "point", domain: keys, reverse: rtl, padding: pointPadding, label: null }
         : { type: "band", domain: keys, reverse: rtl, padding: bandPadding, label: null },
       y: isLine
         ? { nice: true, zero: false, label: null }

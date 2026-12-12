@@ -4,7 +4,8 @@ import type { Chart, ChartSpec } from "@/types/api";
 import { ChartRenderer } from "@/features/chat/charts/ChartRenderer";
 import { UNAVAILABLE_TEXT } from "@/features/chat/charts/unavailableText";
 import PlotChart from "@/features/chat/charts/PlotChart";
-import { MAX_COLUMN } from "@/features/chat/charts/plotOptions";
+import { buildCategoryPlot, MAX_COLUMN } from "@/features/chat/charts/plotOptions";
+import { estimateTextWidth } from "@/features/chat/charts/text";
 import D3Chart from "@/features/chat/charts/D3Chart";
 import { EXTRA_CASES, FIXTURE_CASES } from "@/dev/galleryCases";
 
@@ -204,6 +205,31 @@ describe("widths and RTL", () => {
     const widths = [...container.querySelectorAll('g[aria-label="bar"] rect')].map((r) => Number(r.getAttribute("width")));
     expect(widths).toHaveLength(3);
     for (const w of widths) expect(w).toBeLessThanOrEqual(MAX_COLUMN + 0.5);
+  });
+
+  it.each([
+    [360, false],
+    [600, false],
+    [1000, false],
+    [360, true],
+    [600, true],
+    [1000, true],
+  ])("slanted category labels stay inside the svg at %ipx (rtl %s)", (width, rtl) => {
+    const name = rtl ? "extra: bar, 12 long categories (slanted labels), Arabic" : "extra: bar, 12 long categories (slanted labels)";
+    const c = EXTRA_CASES.find((x) => x.name === name)!.payload as Payload;
+    const { container } = render(<PlotChart spec={c.spec as never} width={width} rtl={rtl} />);
+    const g = container.querySelector('g[aria-label="x-axis tick label"]')!;
+    const offset = Number(/translate\(([-\d.]+)/.exec(g.getAttribute("transform") ?? "")?.[1] ?? 0);
+    const rotate = /rotate\(([-\d.]+)\)/.exec(g.querySelector("text")!.getAttribute("transform") ?? "")?.[1];
+    expect(Math.abs(Number(rotate))).toBe(40);
+    const budget = buildCategoryPlot(c.spec as never, width, rtl).labelBudget;
+    for (const t of g.querySelectorAll("text")) {
+      const x = offset + Number(/translate\(([-\d.]+)/.exec(t.getAttribute("transform") ?? "")?.[1]);
+      const shown = t.firstChild?.textContent ?? "";
+      const reach = Math.min(estimateTextWidth(shown, 12), budget) * Math.cos((40 * Math.PI) / 180);
+      if (rtl) expect(x + reach).toBeLessThanOrEqual(width + 0.5);
+      else expect(x - reach).toBeGreaterThanOrEqual(-0.5);
+    }
   });
 
   it("RTL vertical bars run right to left", () => {
