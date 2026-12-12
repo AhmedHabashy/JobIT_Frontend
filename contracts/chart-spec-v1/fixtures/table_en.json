@@ -1,0 +1,53 @@
+{
+  "input": {
+    "chart_type": "table",
+    "title": "Top employers",
+    "data": {
+      "headers": [
+        "Company",
+        "Postings"
+      ],
+      "rows": [
+        [
+          "Some Co",
+          40
+        ],
+        [
+          "Other Co",
+          31
+        ],
+        [
+          "Third Co",
+          null
+        ]
+      ]
+    }
+  },
+  "payload": {
+    "chart_type": "table",
+    "rtl": false,
+    "spec": {
+      "version": 1,
+      "type": "table",
+      "title": "Top employers",
+      "columns": [
+        "Company",
+        "Postings"
+      ],
+      "rows": [
+        [
+          "Some Co",
+          40
+        ],
+        [
+          "Other Co",
+          31
+        ],
+        [
+          "Third Co",
+          null
+        ]
+      ]
+    }
+  }
+}

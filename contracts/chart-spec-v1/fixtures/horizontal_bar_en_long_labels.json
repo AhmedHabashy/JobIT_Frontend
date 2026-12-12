@@ -1,0 +1,46 @@
+{
+  "input": {
+    "chart_type": "horizontal_bar",
+    "title": "Top skills for accountants",
+    "x_label": "Share of postings (%)",
+    "y_label": "Skill",
+    "color": "#123a5a",
+    "data": {
+      "x": [
+        41.2,
+        18,
+        9.75
+      ],
+      "y": [
+        "Microsoft Excel",
+        "International Financial Reporting Standards (IFRS)",
+        "soft_skill"
+      ]
+    }
+  },
+  "payload": {
+    "chart_type": "horizontal_bar",
+    "rtl": false,
+    "spec": {
+      "version": 1,
+      "type": "horizontal_bar",
+      "title": "Top skills for accountants",
+      "category_label": "Skill",
+      "value_label": "Share of postings (%)",
+      "points": [
+        {
+          "label": "Microsoft Excel",
+          "value": 41.2
+        },
+        {
+          "label": "International Financial Reporting Standards (IFRS)",
+          "value": 18
+        },
+        {
+          "label": "Soft skills",
+          "value": 9.75
+        }
+      ]
+    }
+  }
+}

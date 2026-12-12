@@ -72,3 +72,12 @@
   vertical-align: middle;
   user-select: none;
 }
+
+/* Chart SVGs are laid out left to right and mirrored by geometry (see
+   src/features/chat/charts/). Each text element takes its own direction from its
+   first strong character, so an Arabic label reads right to left and an English
+   skill name inside an Arabic chart stays left to right. */
+.jobit-chart-svg text,
+.jobit-chart-svg tspan {
+  unicode-bidi: plaintext;
+}

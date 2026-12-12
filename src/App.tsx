@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import { AuthProvider } from "@/auth/AuthProvider";
 import { RedirectIfAuthed, RequireAuth } from "@/auth/guards";
@@ -10,6 +10,10 @@ import { supabase } from "@/lib/supabase";
 import Landing from "@/pages/Landing";
 import Login from "@/pages/Login";
 import Workspace from "@/pages/Workspace";
+
+// DEV ONLY: the chart fixture gallery. `import.meta.env.DEV` is a build-time
+// constant, so the production build drops this import and the route entirely.
+const ChartGallery = import.meta.env.DEV ? lazy(() => import("@/dev/ChartGallery")) : null;
 
 /**
  * Bridges the decoupled apiClient error side-effects into React:
@@ -65,6 +69,16 @@ function AppRoutes() {
             </RequireAuth>
           }
         />
+        {ChartGallery ? (
+          <Route
+            path="/__charts"
+            element={
+              <Suspense fallback={null}>
+                <ChartGallery />
+              </Suspense>
+            }
+          />
+        ) : null}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>

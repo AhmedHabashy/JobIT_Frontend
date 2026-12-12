@@ -1,0 +1,16 @@
+{
+  "chart_type": "pathway",
+  "rtl": false,
+  "spec": {
+    "version": 1,
+    "type": "pathway",
+    "title": "t",
+    "current": "A",
+    "carried_skills": [],
+    "destinations": [],
+    "legend": {
+      "carried": "c",
+      "learn": "l"
+    }
+  }
+}

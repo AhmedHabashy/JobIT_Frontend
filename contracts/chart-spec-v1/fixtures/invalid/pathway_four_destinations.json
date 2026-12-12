@@ -1,0 +1,37 @@
+{
+  "chart_type": "pathway",
+  "rtl": false,
+  "spec": {
+    "version": 1,
+    "type": "pathway",
+    "title": "t",
+    "current": "A",
+    "carried_skills": [],
+    "destinations": [
+      {
+        "name": "B",
+        "relation": "",
+        "skills_to_learn": []
+      },
+      {
+        "name": "C",
+        "relation": "",
+        "skills_to_learn": []
+      },
+      {
+        "name": "D",
+        "relation": "",
+        "skills_to_learn": []
+      },
+      {
+        "name": "E",
+        "relation": "",
+        "skills_to_learn": []
+      }
+    ],
+    "legend": {
+      "carried": "c",
+      "learn": "l"
+    }
+  }
+}

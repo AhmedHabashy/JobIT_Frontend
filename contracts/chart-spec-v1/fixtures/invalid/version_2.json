@@ -1,0 +1,17 @@
+{
+  "chart_type": "bar",
+  "rtl": false,
+  "spec": {
+    "version": 2,
+    "type": "bar",
+    "title": "t",
+    "category_label": "",
+    "value_label": "",
+    "points": [
+      {
+        "label": "a",
+        "value": 1
+      }
+    ]
+  }
+}

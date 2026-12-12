@@ -1,7 +1,8 @@
 # Security headers for the Cloudflare static-assets Worker (public/ is copied to dist/).
 # connect-src must list the API host (VITE_API_BASE_URL) and the Supabase project host;
-# update it if either changes. No 'unsafe-eval': the bundled plotly.js-dist-min only
-# reaches Function() in dead polyfill fallbacks, never for SVG charts (bar/scatter/pie/sankey).
+# update it if either changes. No 'unsafe-eval': charts are SVG drawn by Observable Plot,
+# d3-shape and React, none of which needs Function()/eval. 'unsafe-inline' styles cover the
+# inline style attributes Plot and the chart components set.
 /*
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.ejobit.com https://*.supabase.co wss://*.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   X-Frame-Options: DENY

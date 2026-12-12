@@ -1,0 +1,13 @@
+{
+  "input": null,
+  "payload": {
+    "chart_type": "unavailable",
+    "rtl": false,
+    "spec": {
+      "version": 1,
+      "type": "unavailable",
+      "title": "An old chart",
+      "reason": "legacy_unconvertible"
+    }
+  }
+}

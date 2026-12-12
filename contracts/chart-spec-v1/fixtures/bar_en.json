@@ -1,0 +1,45 @@
+{
+  "input": {
+    "chart_type": "bar",
+    "title": "Postings by seniority",
+    "x_label": "Seniority",
+    "y_label": "Share of postings (%)",
+    "data": {
+      "x": [
+        "entry_level",
+        "Experienced",
+        "senior management"
+      ],
+      "y": [
+        38.5,
+        47,
+        14.5
+      ]
+    }
+  },
+  "payload": {
+    "chart_type": "bar",
+    "rtl": false,
+    "spec": {
+      "version": 1,
+      "type": "bar",
+      "title": "Postings by seniority",
+      "category_label": "Seniority",
+      "value_label": "Share of postings (%)",
+      "points": [
+        {
+          "label": "Entry level",
+          "value": 38.5
+        },
+        {
+          "label": "Experienced",
+          "value": 47
+        },
+        {
+          "label": "Senior management",
+          "value": 14.5
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "chart_type": "table",
+  "rtl": false,
+  "spec": {
+    "version": 1,
+    "type": "table",
+    "title": "t",
+    "columns": [
+      "a",
+      "b"
+    ],
+    "rows": [
+      [
+        "x"
+      ]
+    ]
+  }
+}

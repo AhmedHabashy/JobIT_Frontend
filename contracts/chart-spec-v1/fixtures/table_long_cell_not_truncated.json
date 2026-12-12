@@ -1,0 +1,51 @@
+{
+  "input": {
+    "chart_type": "table",
+    "title": "Remote work by field",
+    "data": {
+      "headers": [
+        "Field",
+        "Work mode",
+        "Share (%)"
+      ],
+      "rows": [
+        [
+          "Software development and information technology services",
+          "remote",
+          22.5
+        ],
+        [
+          "Accounting",
+          "on_site",
+          88
+        ]
+      ]
+    }
+  },
+  "payload": {
+    "chart_type": "table",
+    "rtl": false,
+    "spec": {
+      "version": 1,
+      "type": "table",
+      "title": "Remote work by field",
+      "columns": [
+        "Field",
+        "Work mode",
+        "Share (%)"
+      ],
+      "rows": [
+        [
+          "Software development and information technology services",
+          "Remote",
+          22.5
+        ],
+        [
+          "Accounting",
+          "On site",
+          88
+        ]
+      ]
+    }
+  }
+}
