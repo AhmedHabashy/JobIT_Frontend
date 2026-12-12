@@ -1,0 +1,3 @@
+# The chart-spec contract is mirrored byte for byte between the backend and frontend repos
+# (feature 023). Never convert its line endings, or the two copies drift on a Windows checkout.
+contracts/** -text
