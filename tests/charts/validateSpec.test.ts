@@ -34,8 +34,16 @@ const pathway = () => ({
 
 describe("contract fixtures", () => {
   it("finds every fixture file", () => {
-    expect(valid.length).toBe(12);
-    expect(invalid.length).toBe(17);
+    expect(valid.length).toBe(13);
+    expect(invalid.length).toBe(20);
+    expect(valid.map((c) => c.name)).toContain("normalised_and_clipped_strings.json");
+    expect(invalid.map((c) => c.name)).toEqual(
+      expect.arrayContaining([
+        "invalid/label_too_long.json",
+        "invalid/title_too_long.json",
+        "invalid/label_with_newline.json",
+      ]),
+    );
   });
 
   it.each(valid.map((c) => [c.name, c.payload] as const))("accepts %s", (_name, payload) => {
@@ -186,5 +194,80 @@ describe("validateSpec edge cases", () => {
     expect(payloadRtl({ rtl: "true" })).toBe(false);
     expect(payloadRtl([1, 2])).toBe(false);
     expect(payloadRtl(null)).toBe(false);
+  });
+
+  it("limits every non-title string to 300 code points", () => {
+    const p = bar();
+    p.spec.points[0]!.label = "x".repeat(300);
+    expect(validateSpec(p)).not.toBeNull();
+    p.spec.points[0]!.label = "x".repeat(301);
+    expect(validateSpec(p)).toBeNull();
+    // Astral characters count once each.
+    p.spec.points[0]!.label = "😀".repeat(300);
+    expect(validateSpec(p)).not.toBeNull();
+    p.spec.points[0]!.label = "😀".repeat(301);
+    expect(validateSpec(p)).toBeNull();
+  });
+
+  it("refuses a huge string quickly", () => {
+    const p = bar();
+    p.spec.points[0]!.label = "x".repeat(5_000_000);
+    const t0 = performance.now();
+    expect(validateSpec(p)).toBeNull();
+    expect(performance.now() - t0).toBeLessThan(50);
+  });
+});
+
+describe("one-line, bounded strings in every field", () => {
+  type Mutate = (spec: Record<string, unknown>, s: string) => void;
+  const tableP = () => ({
+    rtl: false,
+    spec: { version: 1, type: "table", title: "t", columns: ["a", "b"], rows: [["x", 1]] } as Record<string, unknown>,
+  });
+  const mapP = () => ({
+    rtl: false,
+    spec: {
+      version: 1,
+      type: "skill_map",
+      title: "t",
+      center: "c",
+      have: ["h"],
+      missing: ["m"],
+      legend: { have: "h", missing: "m" },
+    } as Record<string, unknown>,
+  });
+  const pieP = () => ({ rtl: false, spec: { version: 1, type: "pie", title: "t", slices: [{ label: "a", value: 1 }] } as Record<string, unknown> });
+  const unavailableP = () => ({ rtl: false, spec: { version: 1, type: "unavailable", title: "t", reason: "r" } as Record<string, unknown> });
+
+  const cases: [string, () => { rtl: boolean; spec: Record<string, unknown> }, Mutate][] = [
+    ["title", () => bar() as never, (sp, s) => (sp.title = s)],
+    ["category_label", () => bar() as never, (sp, s) => (sp.category_label = s)],
+    ["value_label", () => bar() as never, (sp, s) => (sp.value_label = s)],
+    ["point label", () => bar() as never, (sp, s) => ((sp.points as { label: string }[])[0]!.label = s)],
+    ["slice label", pieP, (sp, s) => ((sp.slices as { label: string }[])[0]!.label = s)],
+    ["column", tableP, (sp, s) => ((sp.columns as string[])[0] = s)],
+    ["string cell", tableP, (sp, s) => ((sp.rows as unknown[][])[0]![0] = s)],
+    ["current", () => pathway() as never, (sp, s) => (sp.current = s)],
+    ["carried skill", () => pathway() as never, (sp, s) => ((sp.carried_skills as string[])[0] = s)],
+    ["destination name", () => pathway() as never, (sp, s) => ((sp.destinations as { name: string }[])[0]!.name = s)],
+    ["relation", () => pathway() as never, (sp, s) => ((sp.destinations as { relation: string }[])[0]!.relation = s)],
+    ["skill to learn", () => pathway() as never, (sp, s) => ((sp.destinations as { skills_to_learn: string[] }[])[0]!.skills_to_learn[0] = s)],
+    ["pathway legend", () => pathway() as never, (sp, s) => ((sp.legend as { learn: string }).learn = s)],
+    ["center", mapP, (sp, s) => (sp.center = s)],
+    ["have", mapP, (sp, s) => ((sp.have as string[])[0] = s)],
+    ["missing", mapP, (sp, s) => ((sp.missing as string[])[0] = s)],
+    ["skill map legend", mapP, (sp, s) => ((sp.legend as { have: string }).have = s)],
+    ["unavailable reason", unavailableP, (sp, s) => (sp.reason = s)],
+  ];
+
+  it.each(cases)("%s: accepts one line, refuses \\n, \\r, \\t and over-long text", (name, make, mutate) => {
+    const ok = make();
+    mutate(ok.spec, "fine text");
+    expect(validateSpec(ok)).not.toBeNull();
+    for (const bad of ["a\nb", "a\rb", "a\tb", "x".repeat(name === "title" ? 201 : 301)]) {
+      const p = make();
+      mutate(p.spec, bad);
+      expect(validateSpec(p), JSON.stringify(bad.slice(0, 8))).toBeNull();
+    }
   });
 });
